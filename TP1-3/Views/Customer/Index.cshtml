@@ -1,0 +1,16 @@
+﻿@model IEnumerable<tp.Models.Customer>
+
+<table class="table table-striped">
+    <thead><tr><th>Nom</th><th>Email</th><th>Abonnement</th><th>Remise</th></tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Name</td>
+            <td>@c.Email</td>
+            <td>@c.MembershipType?.Name</td>
+            <td>@c.MembershipType?.DiscountPercent %</td>
+        </tr>
+    }
+    </tbody>
+</table>

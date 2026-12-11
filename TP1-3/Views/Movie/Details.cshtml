@@ -1,0 +1,86 @@
+@model tp.Models.ViewModels.MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = "Détails du film";
+}
+
+<h2>@Model.Movie.Name</h2>
+<p><strong>Genre :</strong> @(Model.Movie.Genre?.Name ?? "Non défini")</p>
+<p><strong>Disponible :</strong> @(Model.Movie.IsAvailable ? "Oui" : "Non")</p>
+
+@if (TempData["RentError"] != null)
+{
+    <div class="alert alert-danger">@TempData["RentError"]</div>
+}
+@if (TempData["RentSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["RentSuccess"]</div>
+}
+
+@if (Model.Movie.IsAvailable)
+{
+    <form asp-action="Rent" method="post" class="mb-4">
+        <input type="hidden" name="id" value="@Model.Movie.Id" />
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label asp-for="CustomerId" class="form-label">Client</label>
+                <select asp-for="CustomerId" asp-items="Model.Customers" class="form-select">
+                    <option value="">-- Choisir un client --</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary">Louer</button>
+            </div>
+        </div>
+    </form>
+}
+
+<hr />
+<h3>Avis - note moyenne : @Model.AverageRating.ToString("0.0") / 5</h3>
+
+@if (TempData["MongoError"] != null)
+{
+    <div class="alert alert-warning">@TempData["MongoError"]</div>
+}
+@if (TempData["ReviewError"] != null)
+{
+    <div class="alert alert-danger">@TempData["ReviewError"]</div>
+}
+@if (TempData["ReviewSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["ReviewSuccess"]</div>
+}
+
+@foreach (var review in Model.Reviews)
+{
+    <div class="border rounded p-2 mb-2">
+        <strong>@review.Rating / 5</strong>
+        <span class="text-muted">@review.CustomerName</span>
+        <p>@review.Comment</p>
+        @if (review.Tags.Count > 0)
+        {
+            <small>Étiquettes : @string.Join(", ", review.Tags)</small>
+        }
+    </div>
+}
+
+<h4>Donner un avis</h4>
+<form asp-action="AddReview" asp-route-id="@Model.Movie.Id" method="post">
+    <div class="mb-2">
+        <label asp-for="NewReview.Rating" class="form-label">Note (1 à 5)</label>
+        <input asp-for="NewReview.Rating" type="number" min="1" max="5" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label asp-for="NewReview.Comment" class="form-label">Commentaire</label>
+        <textarea asp-for="NewReview.Comment" class="form-control"></textarea>
+    </div>
+    <div class="mb-2">
+        <label asp-for="NewReview.CustomerName" class="form-label">Nom</label>
+        <input asp-for="NewReview.CustomerName" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label asp-for="NewReview.Language" class="form-label">Langue</label>
+        <input asp-for="NewReview.Language" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-success">Ajouter l'avis</button>
+</form>

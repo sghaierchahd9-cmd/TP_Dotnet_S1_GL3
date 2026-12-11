@@ -1,0 +1,60 @@
+﻿@model tp.Models.Customer
+
+@{
+    ViewData["Title"] = "Nouveau client";
+}
+
+<h2>Create</h2>
+<h4>Customer</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create" method="post">
+            @if (ViewBag.Errors != null)
+            {
+                <div class="text-danger">
+                    <ul>
+                        @foreach (string error in ViewBag.Errors)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                </div>
+            }
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MembershipTypeId" class="form-label">Membership Name</label>
+                <select asp-for="MembershipTypeId"
+                        asp-items="@((IEnumerable<SelectListItem>)ViewBag.Memberships)"
+                        class="form-select">
+                    <option value="">-- Choisir un abonnement --</option>
+                </select>
+                <span asp-validation-for="MembershipTypeId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
