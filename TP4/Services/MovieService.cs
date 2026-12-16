@@ -44,7 +44,7 @@ public MovieService(IMovieRepository movies,
             .ToListAsync();
 
     public async Task<List<Movie>> GetByGenreIdAsync(Guid genreId) =>
-        await _movies.GetByGenreAsync(genreId);   // déjà écrit dans le repository
+        await _movies.GetByGenreAsync(genreId);  
 
     public async Task<PagedResult<Movie>> GetAvailableByGenreAsync(
         Guid genreId, string? sortOrder, int page, int pageSize)
@@ -171,7 +171,6 @@ public async Task<List<Movie>> SearchAsync(string? keyword, Guid? genreId, bool 
 public async Task<bool> CanDeleteGenreAsync(Guid genreId) =>
     !await _movies.Query().AnyAsync(m => m.GenreId == genreId);
 
-// ---------- CRUD ----------
 public async Task<Movie?> GetByIdAsync(int id) =>
     await _movies.Query()
         .Include(m => m.Genre)
@@ -187,11 +186,11 @@ public async Task CreateAsync(Movie movie)
 
 public async Task<ServiceResult> UpdateAsync(int id, string name, Guid? genreId)
 {
-    var movie = await _movies.GetByIdAsync(id);    // entité suivie (FindAsync)
+    var movie = await _movies.GetByIdAsync(id);    
     if (movie == null) return ServiceResult.Fail("Film introuvable.");
 
     movie.Name = name;
-    movie.GenreId = genreId;                       // IsAvailable n'est pas touché
+    movie.GenreId = genreId;                     
 
     try
     {
@@ -207,7 +206,7 @@ public async Task<ServiceResult> UpdateAsync(int id, string name, Guid? genreId)
 public async Task<ServiceResult> DeleteAsync(int id)
 {
     var movie = await _movies.GetByIdAsync(id);
-    if (movie == null) return ServiceResult.Ok();  // déjà supprimé
+    if (movie == null) return ServiceResult.Ok();  
     _movies.Remove(movie);
     await _uow.SaveChangesAsync();
     return ServiceResult.Ok();

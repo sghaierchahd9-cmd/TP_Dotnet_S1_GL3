@@ -12,7 +12,7 @@ public class RentalService : IRentalService
     private readonly IGenericRepository<Customer, RentalDbContext> _customers;
     private readonly IMovieRepository _movies;  
      private readonly IUnitOfWork<RentalDbContext> _rentalUow;
-private readonly IUnitOfWork<CatalogueDbContext> _catalogUow;                    // autre base (catalogue)
+private readonly IUnitOfWork<CatalogueDbContext> _catalogUow;                    
 
     public RentalService(IGenericRepository<Rental, RentalDbContext> rentals,
                      IGenericRepository<Customer, RentalDbContext> customers,
@@ -36,6 +36,24 @@ private readonly IUnitOfWork<CatalogueDbContext> _catalogUow;                   
             .ToListAsync();
 
         return await AttachTitlesAsync(rows);
+    }
+     // I13 
+    private async Task<List<RentalHistoryItemVm>> AttachTitlesAsync(List<RentalRow> rows)
+    {
+        if (rows.Count == 0) return new();
+
+        var ids = rows.Select(r => r.MovieId).Distinct().ToList();
+
+        
+        var titles = await _movies.Query()
+            .AsNoTracking()
+            .Where(m => ids.Contains(m.Id))                    
+            .ToDictionaryAsync(m => m.Id, m => m.Name);
+
+        return rows
+            .Select(r => new RentalHistoryItemVm(r.Id, r.MovieId,
+                titles.GetValueOrDefault(r.MovieId, "(film supprimé)"), r.RentedAt, r.ReturnedAt))
+            .ToList();
     }
 
     // I9
@@ -98,7 +116,7 @@ private readonly IUnitOfWork<CatalogueDbContext> _catalogUow;                   
     // I12 : Average + Count
     public async Task<double> GetAverageRentalsPerCustomerAsync()
     {
-        // (double?) : AverageAsync lève une exception sur une séquence vide d'int
+       
         var avg = await _customers.Query()
             .Select(c => (double?)c.Rentals.Count())
             .AverageAsync();
@@ -106,31 +124,14 @@ private readonly IUnitOfWork<CatalogueDbContext> _catalogUow;                   
         return avg ?? 0;
     }
 
-    // I13 
-    private async Task<List<RentalHistoryItemVm>> AttachTitlesAsync(List<RentalRow> rows)
-    {
-        if (rows.Count == 0) return new();
-
-        var ids = rows.Select(r => r.MovieId).Distinct().ToList();
-
-        
-        var titles = await _movies.Query()
-            .AsNoTracking()
-            .Where(m => ids.Contains(m.Id))                    
-            .ToDictionaryAsync(m => m.Id, m => m.Name);
-
-        return rows
-            .Select(r => new RentalHistoryItemVm(r.Id, r.MovieId,
-                titles.GetValueOrDefault(r.MovieId, "(film supprimé)"), r.RentedAt, r.ReturnedAt))
-            .ToList();
-    }
+   
   public async Task<ServiceResult> RentAsync(int customerId, int movieId)
 {
     var movie = await _movies.GetByIdAsync(movieId);
     if (movie is null) return ServiceResult.Fail("Film introuvable.");
-    if (!movie.IsAvailable) return ServiceResult.Fail("Ce film est déjà loué."); // scénario III-5
+    if (!movie.IsAvailable) return ServiceResult.Fail("Ce film est déjà loué.");
 
-    // 1) on réserve le film d'abord (base catalogue)
+  
     movie.IsAvailable = false;
     _movies.Update(movie);
     await _catalogUow.SaveChangesAsync();

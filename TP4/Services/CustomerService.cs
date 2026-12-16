@@ -31,7 +31,6 @@ public class CustomerService : ICustomerService
             if (user.CustomerId is int id && await _customers.Query().AnyAsync(c => c.Id == id))
                 return id;
 
-            // 2. Customer déjà créé lors d'une tentative précédente : on le retrouve par e-mail
             var email = user.Email!;
             var customer = await _customers.Query().FirstOrDefaultAsync(c => c.Email == email);
 

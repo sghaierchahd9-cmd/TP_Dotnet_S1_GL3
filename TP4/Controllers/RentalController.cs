@@ -26,7 +26,7 @@ namespace tp.Controllers;
     var user = await _userManager.GetUserAsync(User);
     if (user is null) return Challenge();
 
-    // création paresseuse du Customer à la première location (Q8)
+    // création paresseuse du Customer 
     var customerId = await _customerService.EnsureCustomerAsync(user);
     if (customerId is null)
     {
@@ -46,7 +46,7 @@ namespace tp.Controllers;
     {
         var user = await _userManager.GetUserAsync(User);
 
-        // pas de Customer = jamais loué : liste vide, sans en créer un
+        // pas de Customer = jamais loué 
         if (user?.CustomerId is not int customerId)
             return View(new List<RentalHistoryItemVm>());
 

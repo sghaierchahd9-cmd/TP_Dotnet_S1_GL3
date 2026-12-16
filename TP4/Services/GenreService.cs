@@ -8,7 +8,7 @@ public class GenreService : IGenreService
 {
     private readonly IGenericRepository<Genre, CatalogueDbContext> _genres;
     private readonly IUnitOfWork<CatalogueDbContext> _uow;
-    private readonly IMovieService _movieService;      // pour CanDeleteGenreAsync (n°8)
+    private readonly IMovieService _movieService;     
 
     public GenreService(IGenericRepository<Genre, CatalogueDbContext> genres,
                         IUnitOfWork<CatalogueDbContext> uow,
@@ -33,7 +33,7 @@ public class GenreService : IGenreService
 
     public async Task<ServiceResult> UpdateAsync(Guid id, string name)
     {
-        var genre = await _genres.GetByIdAsync(id);          // FindAsync : entité suivie
+        var genre = await _genres.GetByIdAsync(id);         
         if (genre == null) return ServiceResult.Fail("Genre introuvable.");
 
         genre.Name = name;
@@ -44,7 +44,7 @@ public class GenreService : IGenreService
     public async Task<ServiceResult> DeleteAsync(Guid id)
     {
         var genre = await _genres.GetByIdAsync(id);
-        if (genre == null) return ServiceResult.Ok();         // déjà supprimé
+        if (genre == null) return ServiceResult.Ok();         
 
         if (!await _movieService.CanDeleteGenreAsync(id))
             return ServiceResult.Fail("Impossible de supprimer : ce genre contient encore des films.");
